@@ -1,5 +1,5 @@
 import json
-from python_ulid import ULID
+from ulid import ULID
 from .page_data import PlotConfig, SavedPlot
 
 

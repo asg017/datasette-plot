@@ -12,7 +12,7 @@ def check_permission():
     def decorator(func):
         @wraps(func)
         async def wrapper(datasette, request, **kwargs):
-            from datasette.utils import Forbidden
+            from datasette import Forbidden
 
             result = await datasette.allowed(
                 action=PLOT_ACCESS_ACTION, actor=request.actor
