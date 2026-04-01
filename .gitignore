@@ -15,5 +15,16 @@ node_modules/
 
 *.csv
 *.db
+*.db-journal
+*.db-wal
 
 tests/data
+
+# Vite build output (generated)
+datasette_plot/static/gen/
+datasette_plot/manifest.json
+
+# Generated type files
+frontend/api.d.ts
+frontend/src/page_data/*_schema.json
+frontend/src/page_data/*.types.ts
