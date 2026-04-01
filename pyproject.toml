@@ -1,17 +1,23 @@
 [project]
 name = "datasette-plot"
-version = "0.1.0a1"
-description = "Observable Plot Datasette plugin"
+version = "0.2.0a1"
+description = "Observable Plot visualizations for Datasette with saved plot support"
 readme = "README.md"
 authors = [{name = "Alex Garcia"}]
-license = {text = "Apache-2.0"}
+license = { text = "Apache-2.0" }
 classifiers=[
     "Framework :: Datasette",
     "License :: OSI Approved :: Apache Software License"
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "datasette==1.0a19"
+    "datasette>=1.0a23",
+    "datasette-plugin-router>=0.0.1a2",
+    "datasette-vite>=0.0.1a3",
+    "pydantic>=2",
+    "python-ulid>=3",
+    "sqlite-migrate>=0.1b0",
+    "sqlite-utils>=3.38",
 ]
 
 [project.urls]
@@ -23,15 +29,15 @@ CI = "https://github.com/datasette/datasette-plot/actions"
 [project.entry-points.datasette]
 plot = "datasette_plot"
 
-[project.optional-dependencies]
-test = ["pytest", "pytest-asyncio", "ruff"]
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff>=0.15.0"]
+
+[tool.setuptools.package-data]
+datasette_plot = ["static/**/*", "templates/*", "manifest.json"]
+
+[tool.setuptools.packages.find]
+exclude = ["frontend"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "strict"
-
-
-[tool.setuptools.packages.find]
-namespaces = false
-
-[tool.setuptools.package-data]
-datasette_plot = ["static/*", "templates/*"]
+asyncio_default_fixture_loop_scope = "function"
