@@ -48,7 +48,6 @@ export default defineConfig({
       input: {
         index: "src/pages/index/index.ts",
         editor: "src/pages/editor/index.ts",
-        widget: "src/pages/widget/index.ts",
       },
     },
   },

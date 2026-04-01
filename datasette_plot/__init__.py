@@ -1,7 +1,7 @@
 import os
 from datasette import hookimpl
 from datasette.permissions import Action
-from datasette_vite import vite_entry, vite_js_urls, vite_css_urls
+from datasette_vite import vite_entry
 from sqlite_utils import Database as SqliteUtilsDatabase
 
 from .router import router, PLOT_ACCESS_ACTION
@@ -14,20 +14,12 @@ _ = (pages, api)
 
 VITE_DEV_PATH = os.environ.get("DATASETTE_PLOT_VITE_PATH")
 
-# Entrypoint for the table/query inline plot widget
-TABLE_WIDGET_ENTRYPOINT = "src/pages/widget/index.ts"
-
 try:
     from datasette_sidebar.hookspecs import SidebarApp
 
     _has_sidebar = True
 except ImportError:
     _has_sidebar = False
-
-
-async def _has_access(datasette, request):
-    actor = request.actor if request else None
-    return await datasette.allowed(action=PLOT_ACCESS_ACTION, actor=actor)
 
 
 @hookimpl
@@ -43,40 +35,6 @@ def extra_template_vars(datasette):
         vite_dev_path=VITE_DEV_PATH,
     )
     return {"datasette_plot_vite_entry": entry}
-
-
-@hookimpl
-def extra_js_urls(datasette, request):
-    """Inject the inline plot widget on table/query pages."""
-
-    async def inner():
-        if not await _has_access(datasette, request):
-            return []
-        return vite_js_urls(
-            datasette=datasette,
-            entrypoint=TABLE_WIDGET_ENTRYPOINT,
-            plugin_package="datasette_plot",
-            vite_dev_path=VITE_DEV_PATH,
-        )
-
-    return inner
-
-
-@hookimpl
-def extra_css_urls(datasette, request):
-    """Inject the inline plot widget CSS on table/query pages."""
-
-    async def inner():
-        if not await _has_access(datasette, request):
-            return []
-        return vite_css_urls(
-            datasette=datasette,
-            entrypoint=TABLE_WIDGET_ENTRYPOINT,
-            plugin_package="datasette_plot",
-            vite_dev_path=VITE_DEV_PATH,
-        )
-
-    return inner
 
 
 @hookimpl
@@ -106,6 +64,23 @@ def database_actions(datasette, actor, database):
                 {
                     "href": datasette.urls.path(f"/{database}/-/plot"),
                     "label": "Plots",
+                }
+            ]
+        return []
+
+    return inner
+
+
+@hookimpl
+def table_actions(datasette, actor, database, table):
+    async def inner():
+        if await datasette.allowed(action=PLOT_ACCESS_ACTION, actor=actor):
+            return [
+                {
+                    "href": datasette.urls.path(
+                        f"/{database}/-/plot/new?table={table}"
+                    ),
+                    "label": "Plot this table",
                 }
             ]
         return []

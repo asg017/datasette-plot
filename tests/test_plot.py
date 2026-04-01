@@ -39,6 +39,33 @@ async def test_plot_access_action_registered(ds):
     assert plugin is not None
 
 
+# --- Table actions ---
+
+
+@pytest.mark.asyncio
+async def test_table_actions_includes_plot_link():
+    """The table actions menu should include a 'Plot this table' link."""
+    import sqlite3, tempfile, os
+
+    tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+    conn = sqlite3.connect(tmp.name)
+    conn.execute("CREATE TABLE t (x int, y int)")
+    conn.execute("INSERT INTO t VALUES (1, 2)")
+    conn.commit()
+    conn.close()
+
+    ds = Datasette(
+        [tmp.name],
+        config={"permissions": {"datasette-plot-access": {"id": "*"}}},
+    )
+    cookies = {"ds_actor": ds.sign({"a": {"id": "root"}}, "actor")}
+    db_name = os.path.splitext(os.path.basename(tmp.name))[0]
+    response = await ds.client.get(f"/{db_name}/t", cookies=cookies)
+    assert response.status_code == 200
+    assert "Plot this table" in response.text
+    os.unlink(tmp.name)
+
+
 # --- Page routes (will 500 without vite build, but test routing + permission) ---
 
 
